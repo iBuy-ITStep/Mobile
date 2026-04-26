@@ -105,6 +105,17 @@ android {
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }
     }
+
+    packagingOptions {
+        pickFirst '**/RNSFullWindowOverlayManagerDelegate.class'
+        pickFirst '**/RNSScreenStackHeaderConfigManagerDelegate.class'
+        pickFirst '**/RNSScreenManagerDelegate.class'
+        pickFirst '**/RNSScreenStackHeaderConfigManager.class'
+    }
+
+    defaultConfig {
+        // ...
+    }
 }
 
 dependencies {
@@ -117,3 +128,5 @@ dependencies {
         implementation jscFlavor
     }
 }
+
+apply from: "../../node_modules/react-native-vector-icons/fonts.gradle"
