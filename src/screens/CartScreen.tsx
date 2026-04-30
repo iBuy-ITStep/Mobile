@@ -2,15 +2,24 @@ import React from 'react';
 import { View, Text, StyleSheet, FlatList, Image, TouchableOpacity, SafeAreaView, Platform, StatusBar } from 'react-native';
 import { useCart } from '../context/CartContext';
 
+interface CartItem {
+  id: string;
+  name: string;
+  price: string;
+  image: string;
+  quantity: number;
+}
+
 export const CartScreen = () => {
   const { cartItems, removeFromCart, updateQuantity } = useCart();
 
-  const totalPrice = cartItems.reduce((sum, item) => {
-    const priceValue = parseInt(item.price.replace(/[^0-9]/g, ''));
+  const totalPrice = cartItems.reduce((sum: number, item: CartItem) => {
+    const priceValue = parseInt(item.price.replace(/[^0-9]/g, ''), 10) || 0;
     return sum + (priceValue * item.quantity);
   }, 0);
 
-  const renderItem = ({ item }: any) => (
+  
+  const renderItem = ({ item }: { item: CartItem }) => (
     <View style={styles.card}>
       <Image source={{ uri: item.image }} style={styles.image} />
       <View style={styles.info}>
@@ -18,8 +27,12 @@ export const CartScreen = () => {
         <Text style={styles.price}>{item.price}</Text>
         
         <View style={styles.controls}>
-          <TouchableOpacity onPress={() => updateQuantity(item.id, -1)} style={styles.qtyBtn}>
-            <Text style={styles.qtyText}>-</Text>
+          <TouchableOpacity 
+            onPress={() => updateQuantity(item.id, -1)} 
+            style={styles.qtyBtn}
+            disabled={item.quantity <= 1} 
+          >
+            <Text style={[styles.qtyText, item.quantity <= 1 && { color: '#ccc' }]}>-</Text>
           </TouchableOpacity>
           <Text style={styles.quantity}>{item.quantity}</Text>
           <TouchableOpacity onPress={() => updateQuantity(item.id, 1)} style={styles.qtyBtn}>
@@ -47,13 +60,13 @@ export const CartScreen = () => {
           <FlatList
             data={cartItems}
             renderItem={renderItem}
-            keyExtractor={(item, index) => item.id + index}
+            keyExtractor={(item) => item.id.toString()}
             contentContainerStyle={{ padding: 10 }}
           />
           <View style={styles.footer}>
             <View style={styles.totalRow}>
-              <Text style={styles.totalLabel}>Разом:</Text>
-              <Text style={styles.totalValue}>{totalPrice} ₴</Text>
+              <Text style={styles.totalLabel}>Total:</Text>
+              <Text style={styles.totalValue}>{totalPrice.toLocaleString()} ₴</Text>
             </View>
             <TouchableOpacity style={styles.checkoutBtn}>
               <Text style={styles.checkoutText}>Place an order</Text>
@@ -69,6 +82,7 @@ const styles = StyleSheet.create({
   container: { 
     flex: 1, 
     backgroundColor: '#f8f8f8',
+  
     paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0 
   },
   header: { fontSize: 22, fontWeight: 'bold', padding: 20, textAlign: 'center', backgroundColor: '#fff' },
@@ -80,6 +94,7 @@ const styles = StyleSheet.create({
     padding: 12, 
     alignItems: 'center',
     shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 5,
     elevation: 2 
@@ -92,7 +107,7 @@ const styles = StyleSheet.create({
   qtyBtn: { width: 28, height: 28, backgroundColor: '#f0f0f0', borderRadius: 14, justifyContent: 'center', alignItems: 'center' },
   qtyText: { fontSize: 18, fontWeight: 'bold', color: '#333' },
   quantity: { marginHorizontal: 12, fontSize: 15, fontWeight: 'bold' },
-  deleteBtn: { padding: 5 },
+  deleteBtn: { padding: 10 },
   deleteLabel: { color: 'red', fontSize: 12, fontWeight: '500' },
   empty: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   emptyText: { fontSize: 18, color: '#999' },
